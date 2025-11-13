@@ -1,0 +1,87 @@
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+
+public class BookstoreBillingSystem extends Application {
+
+    TextField bookName = new TextField();
+    TextField price = new TextField();
+    TextField quantity = new TextField();
+    TextArea billArea = new TextArea();
+    double total = 0;
+
+    @Override
+    public void start(Stage stage) {
+        stage.setTitle("Bookstore Billing System");
+
+        bookName.setPromptText("Book Name");
+        price.setPromptText("Price");
+        quantity.setPromptText("Quantity");
+        billArea.setEditable(false);
+
+        Button addBtn = new Button("Add to Bill");
+        Button totalBtn = new Button("Show Total");
+        Button resetBtn = new Button("Reset");
+
+        // Add Book
+        addBtn.setOnAction(e -> {
+            try {
+                String name = bookName.getText();
+                double p = Double.parseDouble(price.getText());
+                int q = Integer.parseInt(quantity.getText());
+                double amt = p * q;
+                total += amt;
+                billArea.appendText(name + "  x" + q + "  = ₹" + amt + "\n");
+                bookName.clear();
+                price.clear();
+                quantity.clear();
+            } catch (Exception ex) {
+                billArea.appendText("Invalid input!\n");
+            }
+        });
+
+        // Show Total and Reset Automatically
+        totalBtn.setOnAction(e -> {
+            billArea.appendText("\nTotal Bill: ₹" + total + "\n");
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Bill Total");
+            alert.setHeaderText("Total Amount: ₹" + total);
+            alert.setContentText("Bill generated successfully!");
+            alert.showAndWait();
+
+            // Auto Reset
+            bookName.clear();
+            price.clear();
+            quantity.clear();
+            billArea.clear();
+            total = 0;
+            billArea.appendText("System Reset Automatically!\n");
+        });
+
+        // Manual Reset
+        resetBtn.setOnAction(e -> {
+            bookName.clear();
+            price.clear();
+            quantity.clear();
+            billArea.clear();
+            total = 0;
+            billArea.appendText("System Resetted!\n");
+        });
+
+        VBox root = new VBox(10,
+                new Label("📚 Bookstore Billing System"),
+                bookName, price, quantity,
+                new HBox(10, addBtn, totalBtn, resetBtn),
+                billArea);
+        root.setStyle("-fx-padding:15; -fx-font-size:14px;");
+
+        stage.setScene(new Scene(root, 380, 420));
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
